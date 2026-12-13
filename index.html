@@ -34,20 +34,30 @@
 
     <h1 class="Titulo">La Cueva Del Cubero</h1>
 
-    <p class="versionMetodo">Sistema de medición: Método Gand — Versión V2</p>
+    <p class="versionMetodo">Sistema de medición: Método Gand — Versión V3</p>
 
     <h2>¿Cómo funciona el sistema de dificultad?</h2>
 
     <h3>
-      La dificultad de un cubo de Rubik no es medible con un simple
-      «este me costó más que este», contando la cantidad de piezas o giros,
-      o de una forma lineal. Varía dependiendo de ciertos parámetros,
-      independientes unos de otros.
+      El Método Gand es un sistema de estimación de dificultad que permite
+      comparar distintos métodos de resolución aplicados a un mismo
+      rompecabezas tipo Rubik. No busca medir una dificultad absoluta e
+      independiente del procedimiento utilizado, ya que un mismo cubo puede
+      resolverse mediante distintos métodos, cada uno con sus propias
+      dificultades.
+    </h3>
+
+    <h3>
+      Por lo tanto, cuando se habla de la dificultad de un cubo, se toma como
+      referencia la dificultad del método de resolución más sencillo entre
+      los considerados para ese rompecabezas. La dificultad de un método,
+      en cambio, se calcula teniendo en cuenta sus algoritmos y las
+      características particulares del cubo.
     </h3>
 
     <h3>
       La tabla presentada intenta resolver dicho inconveniente mostrando
-      detalles del cubo como:
+      detalles del rompecabezas y del método utilizado, como:
     </h3>
 
     <div class="info-cubo">
@@ -55,13 +65,12 @@
       <div class="fila-info">
         <button class="toggle">Nombre:</button>
         <div class="contenido oculto">
-          Simplemente el nombre del cubo, aunque algunos tendrán un agregado
-          como lo puede ser «(fd_red)» o «(fd_com)», que significan
-          Friedrich reducido y Friedrich completo. Esto significa que la
-          dificultad a mostrar no es la del cubo en sí, sino la de un método
-          de resolución más difícil que busca resolverlo más rápido y en
-          menos pasos. De no tener ningún añadido, es el método
-          «principiante».
+          Simplemente el nombre del cubo o rompecabezas. Cuando se agrega una
+          referencia a un método concreto, como «(fd_red)» o «(fd_com)», se indica
+          que la dificultad presentada corresponde a ese método de resolución
+          y no necesariamente al más sencillo disponible. Por ejemplo,
+          «fd_red» significa Friedrich reducido y «fd_com» significa Friedrich
+          completo.
         </div>
       </div>
 
@@ -106,10 +115,10 @@
       <div class="fila-info">
         <button class="toggle">Pasos mínimos:</button>
         <div class="contenido oculto">
-          Esto depende del método utilizado y determina la cantidad de pasos
-          mínimos que presenta para poder armar un cubo de Rubik. El método
-          principiante del 3x3 presenta 7, mientras que el Friedrich reducido
-          presenta 4.
+          Esto depende del método de resolución utilizado y representa la
+          cantidad mínima de etapas o pasos necesarios para resolver el
+          rompecabezas mediante ese método. Por ejemplo, el método principiante
+          del 3x3 presenta 7 pasos, mientras que Friedrich reducido presenta 4.
         </div>
       </div>
 
@@ -125,13 +134,15 @@
       <div class="fila-info">
         <button class="toggle">Dificultad algorítmica individual y promedio:</button>
         <div class="contenido oculto">
-          Para calcular la dificultad de cada algoritmo por separado se
-          utiliza la siguiente fórmula:
+          Para calcular la dificultad de cada algoritmo por separado se utiliza
+          la fórmula de la tercera refinación del Método Gand V3:
 
           <div class="formula">
             $$
             D_{\text{alg}} =
-            L\cdot\frac{Conteo_{\text{mayor}}}{Conteo_{\text{menor}}}
+            L\cdot e^{H^*(M)+\alpha H(E)}
+            \cdot
+            \min\left(1,\frac{G(X)}{|X|}\right)
             $$
           </div>
 
@@ -140,36 +151,125 @@
           <ul>
             <li>
               <span class="ExplicacionFormulas">\(L\)</span>
-              es la cantidad de tipos de movimiento distintos presentes
-              en el algoritmo, distinguiendo un sentido de otro y también
-              si el movimiento se aplica más de una vez
-              (\(U\neq U'\neq 2U\)).
+              es la cantidad de movimientos diferentes presentes en el algoritmo.
             </li>
+
             <li>
-              <span class="ExplicacionFormulas">\(Conteo_{\text{mayor}}\)</span>
-              es la cantidad de veces que se repite el movimiento más usado.
+              <span class="ExplicacionFormulas">\(H^*(M)\)</span>
+              es la entropía ponderada de los movimientos, que considera
+              la frecuencia con la que aparece cada movimiento:
+              <div class="formula">
+                $$
+                H^*(M)=-\sum_i w_i h_i\ln(h_i)
+                $$
+              </div>
+              Aquí, \(h_i\) es la frecuencia relativa del movimiento \(i\),
+              es decir, su cantidad de apariciones dividida por la longitud
+              total del algoritmo.
             </li>
+
             <li>
-              <span class="ExplicacionFormulas">\(Conteo_{\text{menor}}\)</span>
-              es la cantidad de veces que se repite el movimiento menos usado.
+              <span class="ExplicacionFormulas">\(w_i\)</span>
+              es el peso asignado a cada movimiento:
+              <div class="formula">
+                $$
+                w_i =
+                \begin{cases}
+                \frac{2}{3} & \text{si el movimiento pertenece a } S\\
+                1 & \text{si no pertenece a } S
+                \end{cases}
+                $$
+              </div>
+              Los movimientos de tipo \(S\) son aquellos cuyo sentido no
+              necesita distinguirse de su inverso. Se les asigna un peso
+              menor porque requieren menos información para identificarlos.
+            </li>
+
+            <li>
+              <span class="ExplicacionFormulas">\(H(E)\)</span>
+              es la entropía de los ejes utilizados en el algoritmo:
+              <div class="formula">
+                $$
+                H(E)=-\sum_j p_j\ln(p_j)
+                $$
+              </div>
+              Donde \(p_j\) es la proporción de movimientos del algoritmo
+              que pertenece al eje \(j\).
+            </li>
+
+            <li>
+              <span class="ExplicacionFormulas">\(\alpha\)</span>
+              es un parámetro que determina cuánto influye la distribución
+              de los ejes. Depende de la estructura del rompecabezas:
+              <div class="formula">
+                $$
+                \alpha =
+                \frac{H_{\text{estructura}}(E)}{\ln(k)}
+                $$
+                $$
+                H_{\text{estructura}}(E)
+                =-\sum_{j=1}^{k}q_j\ln(q_j)
+                $$
+                $$
+                q_j=\frac{m_j}{m}
+                $$
+              </div>
+              Aquí, \(k\) es la cantidad de ejes posibles, \(m_j\) es la
+              cantidad de movimientos posibles asociados al eje \(j\), y
+              \(m\) es la cantidad total de movimientos posibles del
+              rompecabezas.
+            </li>
+
+            <li>
+              <span class="ExplicacionFormulas">\(|X|\)</span>
+              es la longitud original del algoritmo, medida en cantidad
+              de movimientos.
+            </li>
+
+            <li>
+              <span class="ExplicacionFormulas">\(G(X)\)</span>
+              es el costo de representar el algoritmo mediante una gramática
+              que aprovecha sus patrones repetidos. Se calcula sumando las
+              longitudes de los lados derechos de todas las reglas,
+              incluida la regla inicial. Cada símbolo que referencia otra
+              regla cuenta como una unidad, y cada regla se define una sola vez.
             </li>
           </ul>
 
-          Una vez calculada la dificultad individual de cada algoritmo,
-          se obtiene la **dificultad algorítmica promedio**
-          (\(D_{A,\text{prom}}\)) haciendo el promedio de las dificultades
-          de todos los algoritmos. Todos se cuentan por igual: originales,
-          inversos, espejos e inversos de espejos.
+          El factor:
 
           <div class="formula">
             $$
-            D_{A,\text{prom}}^* =
-            \max\left(1,D_{A,\text{prom}}\right)
+            \min\left(1,\frac{G(X)}{|X|}\right)
             $$
           </div>
 
-          El asterisco indica que se aplica un piso de 1: si el promedio
-          resulta menor que 1, se utiliza 1.
+          permite reducir la dificultad cuando el algoritmo presenta patrones
+          repetitivos que pueden describirse de manera más compacta. Si la
+          representación gramatical no consigue reducir la longitud original,
+          la dificultad permanece igual.
+
+          Para calcular \(G(X)\) se adoptó provisionalmente el algoritmo
+          Sequitur, que construye una gramática identificando pares de símbolos
+          repetidos y conservando únicamente las reglas que se utilizan al
+          menos dos veces. Esta elección es práctica y no implica que se haya
+          demostrado que sea el mejor procedimiento posible.
+
+          Una vez calculada la dificultad individual de cada algoritmo,
+          se obtiene la <span class="ExplicacionFormulas">dificultad algorítmica promedio</span>
+          (\(D_{A,\text{prom}}\)) haciendo el promedio aritmético de las
+          dificultades individuales de todos los algoritmos considerados.
+          Todos se cuentan por igual: originales, inversos, espejos e
+          inversos de espejos.
+
+          <div class="formula">
+            $$
+            D_{A,\text{prom}} =
+            \frac{\sum_{i=1}^{N}D_{\text{alg},i}}{N}
+            $$
+          </div>
+
+          Donde <span class="ExplicacionFormulas">\(N\)</span> es la cantidad de algoritmos considerados.
         </div>
       </div>
 
@@ -180,13 +280,14 @@
           suelen ser más fáciles de aprender una vez que ya se conoce el
           original. Por eso, los originales y sus inversos se cuentan con
           peso 1, mientras que los espejos y sus inversos se cuentan con
-          peso \(1/2\).
+          peso <span class="ExplicacionFormulas">\(1/2\)</span>.
 
           <div class="formula">
             $$
             D_A =
             \sum D_{\text{originales}}
-            + \frac{\sum D_{\text{espejos}}}{2}
+            +
+            \frac{\sum D_{\text{espejos}}}{2}
             $$
           </div>
 
@@ -195,17 +296,11 @@
           los algoritmos originales se incluyen en el primer grupo, y los
           inversos de los espejos, en el segundo.
 
-          Para utilizar este valor en el cálculo final se aplica un piso
-          de 1:
-
-          <div class="formula">
-            $$
-            D_A^* = \max(1,D_A)
-            $$
-          </div>
+          La dificultad algorítmica total se obtiene utilizando directamente
+          las dificultades individuales calculadas mediante V3, sin aplicar
+          un piso artificial de 1.
         </div>
       </div>
-
       <div class="fila-info">
         <button class="toggle">Nivel de bloqueo:</button>
         <div class="contenido oculto">
@@ -237,7 +332,7 @@
             $$
           </div>
 
-          Donde \(n_B\) es el nivel de bloqueo asignado al cubo.
+          Donde <span class="ExplicacionFormulas">\(n_B\)</span> es el nivel de bloqueo asignado al cubo.
           Si no hay bloqueo, el factor vale 1.
         </div>
       </div>
@@ -282,7 +377,7 @@
             $$
           </div>
 
-          Donde \(n_D\) es el nivel de deformación asignado al cubo.
+          Donde <span class="ExplicacionFormulas">\(n_D\)</span> es el nivel de deformación asignado al cubo.
           Si no hay deformación ni confusión, el factor vale 1.
         </div>
       </div>
@@ -301,20 +396,21 @@
           en el 3x3.
 
           En el cálculo final interviene únicamente la cantidad de paridades
-          (\(N_P\)).
+          <span class="ExplicacionFormulas">(\(N_P\))</span>.
         </div>
       </div>
 
       <div class="fila-info">
         <button class="toggle">Dificultad total:</button>
         <div class="contenido oculto">
-          La fórmula utilizada en la Versión V2 del Método Gand es:
+          La fórmula utilizada para calcular la dificultad total es:
 
           <div class="formula">
-            $$
+          $$
             D_T =
-            D_A^*\cdot A_B\cdot A_D
-            + N_P\cdot D_{A,\text{prom}}^*
+            D_A\cdot A_B\cdot A_D
+            +
+            N_P\cdot D_{A,\text{prom}}
             $$
           </div>
 
@@ -322,27 +418,36 @@
 
           <ul>
             <li>
-              \(D_A^*\) es la dificultad algorítmica total, con un piso de 1.
+              <span class="ExplicacionFormulas">\(D_A\)</span> es la dificultad algorítmica total del método,
+              calculada a partir de las dificultades individuales V3.
             </li>
+
             <li>
-              \(A_B=e^{n_B}\) es el factor multiplicador correspondiente
+              <span class="ExplicacionFormulas">\(A_B=e^{n_B}\)</span> es el factor multiplicador correspondiente
               al nivel de bloqueo.
             </li>
+
             <li>
-              \(A_D=e^{n_D}\) es el factor multiplicador correspondiente
+              <span class="ExplicacionFormulas">\(A_D=e^{n_D}\)</span> es el factor multiplicador correspondiente
               al nivel de deformación.
             </li>
+
             <li>
-              \(N_P\) es la cantidad de paridades.
+              <span class="ExplicacionFormulas">\(N_P\)</span> es la cantidad de paridades del método de resolución.
             </li>
+
             <li>
-              \(D_{A,\text{prom}}^*\) es la dificultad algorítmica promedio,
-              también con un piso de 1.
+              <span class="ExplicacionFormulas">\(D_{A,\text{prom}}\)</span> es la dificultad algorítmica promedio
+              de los algoritmos del método.
             </li>
           </ul>
 
           La contribución de las paridades se suma como un término separado:
           no se multiplica por los factores de bloqueo y deformación.
+
+          Esta fórmula conserva la estructura general utilizada en la
+          Versión V2, pero incorpora las nuevas dificultades algorítmicas
+          calculadas mediante la Versión V3.
         </div>
       </div>
 
@@ -549,44 +654,55 @@
 
     <ul>
       <li>
-        Para el cálculo de la dificultad de un algoritmo: la cantidad de
-        tipos de movimientos distintos aporta dificultad. La fracción se
-        utiliza porque un algoritmo largo no necesariamente es más difícil:
-        también importa que no siga un patrón simple. Esto se mide comparando
-        la cantidad de veces que aparece el movimiento más usado contra la
-        cantidad de veces que aparece el menos usado. Si la diferencia es
-        grande, puede tratarse de movimientos menos repetitivos, a diferencia
-        de patrones como \((R'D'RD)\times5\).
+        Para el cálculo de la dificultad algorítmica individual:
+        se considera la variedad de movimientos y la distribución de
+        sus frecuencias mediante entropía. También se incorpora la
+        distribución espacial entre ejes, cuyo peso depende de las
+        posibilidades geométricas del rompecabezas.
       </li>
+
       <li>
-        Para el cálculo de la dificultad algorítmica total: como está
-        aclarado, es más difícil aprender un algoritmo nuevo que aprender
-        su espejo una vez que el original ya se interiorizó. Por eso los
-        espejos tienen un peso menor.
+        Para los movimientos de tipo \(S\): se utiliza una ponderación
+        menor porque no es necesario distinguir su sentido de giro
+        respecto de su inverso.
       </li>
+
+      <li>
+        Para los patrones repetitivos: se incorpora el costo gramatical
+        de describir la secuencia. De esta manera, los algoritmos que
+        contienen estructuras repetidas pueden recibir una dificultad
+        menor.
+      </li>
+
+      <li>
+        Para la dificultad algorítmica total: los algoritmos espejo
+        tienen un peso menor porque suelen resultar más fáciles de
+        aprender una vez conocido el algoritmo original.
+      </li>
+
       <li>
         Para el nivel de bloqueo: el crecimiento de su efecto se modela
         mediante una función exponencial. Los niveles permiten clasificar
-        cuánto afecta el bloqueo. Este factor puede afectar de manera directa
-        a los algoritmos (tener que cambiarlos durante la resolución) o de
-        manera indirecta (crear nuevos).
+        cuánto afecta el bloqueo a la resolución.
       </li>
+
       <li>
         Para el nivel de deformación: se utiliza un razonamiento similar
-        al del bloqueo. Se relaciona con la cantidad de piezas porque son
-        estas las que pueden confundirse, lo que puede generar pruebas y
-        errores durante la resolución.
+        al del bloqueo. Se relaciona con las piezas que pueden confundirse
+        o cuya forma puede dificultar su identificación.
       </li>
+
       <li>
         Para la cantidad de paridades: cada paridad aporta al resultado
         porque hay que reconocer que existe y saber cómo resolverla.
-        La contribución algorítmica se representa mediante la dificultad
-        promedio de los algoritmos.
+        Su contribución se representa mediante la dificultad algorítmica
+        promedio.
       </li>
+
       <li>
         Para la dificultad total: se combinan la dificultad algorítmica
         total, los factores de bloqueo y deformación, y el aporte separado
-        de las paridades, tal como establece la fórmula de la Versión V2.
+        de las paridades.
       </li>
     </ul>
 
@@ -604,15 +720,5 @@
   <script src="./app.js" defer></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
 
 
