@@ -1,0 +1,83 @@
+{
+  "ejes": [
+    {
+      "id": 1,
+      "movimientos": [
+        {"nombre": "l'", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "l'"},
+        {"nombre": "2l'", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2l'"},
+        {"nombre": "l", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "l"},
+        {"nombre": "2l", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2l"},
+        
+        {"nombre": "R", "sentido": "D", "capa": 2, "magnitud": 1, "nombreAlternativo": "R"},
+        {"nombre": "2R", "sentido": "D", "capa": 2, "magnitud": 2, "nombreAlternativo": "2R"},
+        {"nombre": "R'", "sentido": "I", "capa": 2, "magnitud": 1, "nombreAlternativo": "R'"},
+        {"nombre": "2R'", "sentido": "I", "capa": 2, "magnitud": 2, "nombreAlternativo": "2R'"}
+       
+      ]
+    },
+    {
+      "id": 2,
+      "movimientos": [
+        {"nombre": "r'", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "r'"},
+        {"nombre": "2r'", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2r'"},
+        {"nombre": "r", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "r"},
+        {"nombre": "2r", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2r"},
+        
+        {"nombre": "L", "sentido": "D", "capa": 2, "magnitud": 1, "nombreAlternativo": "L"},
+        {"nombre": "2L", "sentido": "D", "capa": 2, "magnitud": 2, "nombreAlternativo": "2L"},
+        {"nombre": "L'", "sentido": "I", "capa": 2, "magnitud": 1, "nombreAlternativo": "L'"},
+        {"nombre": "2L'", "sentido": "I", "capa": 2, "magnitud": 2, "nombreAlternativo": "2L'"}
+       
+      ]
+    },
+    {
+      "id": 3,
+      "movimientos": [
+        {"nombre": "D", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "D"},
+        {"nombre": "2D", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D"},
+        {"nombre": "D'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "D'"},
+        {"nombre": "2D'", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D'"},
+        
+        {"nombre": "U'", "sentido": "D", "capa": 2, "magnitud": 1, "nombreAlternativo": "U'"},
+        {"nombre": "2U'", "sentido": "D", "capa": 2, "magnitud": 2, "nombreAlternativo": "2U'"},
+        {"nombre": "U", "sentido": "I", "capa": 2, "magnitud": 1, "nombreAlternativo": "U"},
+        {"nombre": "2U", "sentido": "I", "capa": 2, "magnitud": 2, "nombreAlternativo": "2U"}
+      ]
+    },
+    {
+      "id": 4,
+      "movimientos": [
+        {"nombre": "B", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "B"},
+        {"nombre": "2B", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2B"},
+        {"nombre": "B'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "B'"},
+        {"nombre": "2B'", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2B'"},
+        
+        {"nombre": "F'", "sentido": "D", "capa": 2, "magnitud": 1, "nombreAlternativo": "F'"},
+        {"nombre": "2F'", "sentido": "D", "capa": 2, "magnitud": 2, "nombreAlternativo": "2F'"},
+        {"nombre": "F", "sentido": "I", "capa": 2, "magnitud": 1, "nombreAlternativo": "F"},
+        {"nombre": "2F", "sentido": "I", "capa": 2, "magnitud": 2, "nombreAlternativo": "2F"}
+      ]
+    },
+    {
+      "id": 5,
+      "movimientos": [
+        {"nombre": "CL","sentido": "S","capa": 1,"magnitud": 1,"nombreAlternativo": "CL'"},
+        {"nombre": "CR","sentido": "S","capa": 2,"magnitud": 1,"nombreAlternativo": "CR'"}
+      ]
+    },
+    {
+      "id": 6,
+      "movimientos": [
+        {"nombre": "CD","sentido": "S","capa": 1,"magnitud": 1,"nombreAlternativo": "CD'"},
+        {"nombre": "CU","sentido": "S","capa": 2,"magnitud": 1,"nombreAlternativo": "CU'"}
+      ]
+    },
+    {
+      "id": 7,
+      "movimientos": [
+        {"nombre": "CB","sentido": "S","capa": 1,"magnitud": 1,"nombreAlternativo": "CB'"},
+        {"nombre": "CF","sentido": "S","capa": 2,"magnitud": 1,"nombreAlternativo": "CF'"}
+      ]
+    }
+  ]
+}

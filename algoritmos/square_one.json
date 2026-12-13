@@ -1,4 +1,4 @@
 [
-  {"tipo":"original","pasos":["R","D'","R","D","R","D'","R","D","R"]},
-  {"tipo":"original","pasos":["R","U","R","U'","R","U'","D","R","U'","R","U","R"]}
+  {"tipo":"original","pasos":["R","3D'","R","3D","R","3D'","R","3D","R"]},
+  {"tipo":"original","pasos":["R","3U","R","3U'","R","3U'","3D","R","3U'","R","3U","R"]}
 ]

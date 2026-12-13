@@ -1,0 +1,34 @@
+{
+  "ejes": [
+    {
+      "id": 1,
+      "movimientos": [
+        {"nombre": "R", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "R"},
+        {"nombre": "R'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "R'"}
+      ]
+    },
+    {
+      "id": 2,
+      "movimientos": [
+        {"nombre": "L", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "L"},
+        {"nombre": "L'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "L'"}
+      ]
+    },
+    {
+      "id": 3,
+      "movimientos": [
+        {"nombre": "U'", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "U'"},
+        {"nombre": "U", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "U"}
+
+      ]
+    },
+    {
+      "id": 4,
+      "movimientos": [
+        {"nombre": "B", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "B"},
+        {"nombre": "B'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "B'"}
+
+      ]
+    }
+  ]
+}

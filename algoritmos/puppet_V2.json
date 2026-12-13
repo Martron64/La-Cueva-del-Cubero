@@ -6,6 +6,6 @@
   {"tipo":"espejo","pasos":["L'","U'","L","U'","L'","2U","L"]},
   {"tipo":"original","pasos":["L","F","R'","F'","L'","F","R","F'"]},
   {"tipo":"original","pasos":["F","R'","F'","L","F","R","F'","L'"]},
-  {"tipo":"original","pasos":["M","D*","M'","U*","M","D*'","M'","U*'"]},
-  {"tipo":"original","pasos":["M","D","D","M'","D","M","D'","M'","U*","M","D","M'","D'","M","D","D","M'","U*'"]}
+  {"tipo":"original","pasos":["M","D","M'","U","M","D'","M'","U'"]},
+  {"tipo":"original","pasos":["M","D","D","M'","D","M","D'","M'","U","M","D","M'","D'","M","D","D","M'","U'"]}
 ]

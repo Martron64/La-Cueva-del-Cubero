@@ -1,4 +1,4 @@
 [
-  {"tipo":"original","pasos":["Y","RUF1LUF","Y'","X","RUF1RDF","X'"]},
-  {"tipo":"espejo","pasos":["Y","RUF1LUF'","Y'","X","RUF1RDF'","X'"]}
+  {"tipo":"original","pasos":["y","F","y'","x","R","x'"]},
+  {"tipo":"espejo","pasos":["y","F'","y'","x","R'","x'"]}
 ]

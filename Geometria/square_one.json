@@ -1,0 +1,42 @@
+{
+  "ejes": [
+    {
+      "id": 1,
+      "movimientos": [
+        {"nombre": "L", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "L'"},
+
+        {"nombre": "R'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "R"},
+
+        {"nombre": "X", "sentido": "S", "capa": 3, "magnitud": 1, "nombreAlternativo": "X'"}
+      ]
+    },
+    {
+      "id": 2,
+      "movimientos": [
+        {"nombre": "D", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "D"},
+        {"nombre": "2D", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D"},
+        {"nombre": "3D", "sentido": "D", "capa": 1, "magnitud": 3, "nombreAlternativo": "3D"},
+        {"nombre": "4D", "sentido": "D", "capa": 1, "magnitud": 4, "nombreAlternativo": "4D"},
+        {"nombre": "5D", "sentido": "D", "capa": 1, "magnitud": 5, "nombreAlternativo": "5D"},
+        {"nombre": "D'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "D'"},
+        {"nombre": "2D'", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D'"},
+        {"nombre": "3D'", "sentido": "I", "capa": 1, "magnitud": 3, "nombreAlternativo": "3D'"},
+        {"nombre": "4D'", "sentido": "I", "capa": 1, "magnitud": 4, "nombreAlternativo": "4D'"},
+        {"nombre": "5D'", "sentido": "I", "capa": 1, "magnitud": 5, "nombreAlternativo": "5D'"},
+        {"nombre": "6D", "sentido": "S", "capa": 1, "magnitud": 6, "nombreAlternativo": "6D'"},
+
+        {"nombre": "U'", "sentido": "D", "capa": 2, "magnitud": 1, "nombreAlternativo": "U'"},
+        {"nombre": "2U'", "sentido": "D", "capa": 2, "magnitud": 2, "nombreAlternativo": "2U'"},
+        {"nombre": "3U'", "sentido": "D", "capa": 2, "magnitud": 3, "nombreAlternativo": "3U'"},
+        {"nombre": "4U'", "sentido": "D", "capa": 2, "magnitud": 4, "nombreAlternativo": "4U'"},
+        {"nombre": "5U'", "sentido": "D", "capa": 2, "magnitud": 5, "nombreAlternativo": "5U'"},
+        {"nombre": "U", "sentido": "I", "capa": 2, "magnitud": 1, "nombreAlternativo": "U"},
+        {"nombre": "2U", "sentido": "I", "capa": 2, "magnitud": 2, "nombreAlternativo": "2U"},
+        {"nombre": "3U", "sentido": "I", "capa": 2, "magnitud": 3, "nombreAlternativo": "3U"},
+        {"nombre": "4U", "sentido": "I", "capa": 2, "magnitud": 4, "nombreAlternativo": "4U"},
+        {"nombre": "5U", "sentido": "I", "capa": 2, "magnitud": 5, "nombreAlternativo": "5U"},
+        {"nombre": "6U'", "sentido": "S", "capa": 2, "magnitud": 6, "nombreAlternativo": "6U"}
+      ]
+    }
+  ]
+}

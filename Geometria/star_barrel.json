@@ -1,0 +1,68 @@
+{
+  "ejes": [
+    {
+      "id": 1,
+      "movimientos": [
+        {"nombre": "D", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "D"},
+        {"nombre": "2D", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D"},
+        {"nombre": "D'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "D'"},
+        {"nombre": "2D'", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2D'"},
+
+        {"nombre": "M", "sentido": "D", "capa": 1, "magnitud": 1, "nombreAlternativo": "M"},
+        {"nombre": "2M", "sentido": "D", "capa": 1, "magnitud": 2, "nombreAlternativo": "2M"},
+        {"nombre": "M'", "sentido": "I", "capa": 1, "magnitud": 1, "nombreAlternativo": "M'"},
+        {"nombre": "2M'", "sentido": "I", "capa": 1, "magnitud": 2, "nombreAlternativo": "2M'"},
+
+        {"nombre": "U'", "sentido": "D", "capa": 3, "magnitud": 1, "nombreAlternativo": "U'"},
+        {"nombre": "2U'", "sentido": "D", "capa": 3, "magnitud": 2, "nombreAlternativo": "2U'"},
+        {"nombre": "U", "sentido": "I", "capa": 3, "magnitud": 1, "nombreAlternativo": "U"},
+        {"nombre": "2U", "sentido": "I", "capa": 3, "magnitud": 2, "nombreAlternativo": "2U"}, 
+
+        {"nombre": "Z", "sentido": "D", "capa": 4, "magnitud": 1, "nombreAlternativo": "Z"},
+        {"nombre": "2Z", "sentido": "D", "capa": 4, "magnitud": 2, "nombreAlternativo": "2Z"},
+        {"nombre": "Z'", "sentido": "I", "capa": 4, "magnitud": 1, "nombreAlternativo": "Z'"},
+        {"nombre": "2Z'", "sentido": "I", "capa": 4, "magnitud": 2, "nombreAlternativo": "2Z'"}
+      ]
+    },
+    {
+      "id": 2,
+      "movimientos": [
+        {"nombre": "R'", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "R"},
+        
+        {"nombre": "XR'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "XR"}
+      ]
+    },
+    {
+      "id": 3,
+      "movimientos": [
+        {"nombre": "L'", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "L"},
+        
+        {"nombre": "XL'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "XL"}
+      ]
+    },
+    {
+      "id": 4,
+      "movimientos": [
+        {"nombre": "F'", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "F"},
+        
+        {"nombre": "XF'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "XF"}
+      ]
+    },
+    {
+      "id": 5,
+      "movimientos": [
+        {"nombre": "BR'", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "BR"},
+        
+        {"nombre": "XBR'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "XBR"}
+      ]
+    },
+    {
+      "id": 6,
+      "movimientos": [
+        {"nombre": "BL'", "sentido": "S", "capa": 1, "magnitud": 1, "nombreAlternativo": "BL"},
+        
+        {"nombre": "XBL'", "sentido": "S", "capa": 2, "magnitud": 1, "nombreAlternativo": "XBL"}
+      ]
+    }
+  ]
+}

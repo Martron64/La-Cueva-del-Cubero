@@ -1,4 +1,4 @@
 [
-  {"tipo":"original","pasos":["UR'","UL","UR","UL'"]},
-  {"tipo":"original","pasos":["UR","UL'","UR'","UL","UR","UL'","UR'","UL","UR","UL'","UR'","UL"]}
+  {"tipo":"original","pasos":["r'","F'","r","F"]},
+  {"tipo":"original","pasos":["r","F","r'","F'","r","F","r'","F'","r","F","r'","F'"]}
 ]
