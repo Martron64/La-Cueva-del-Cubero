@@ -1,3 +1,4 @@
+
 // ======================================================
 // CONFIGURACIÓN Y VARIABLES GLOBALES
 // ======================================================
@@ -5,18 +6,20 @@
 let FILAS_VISIBLES = 5;
 const e = Math.E;
 
+const CARPETAS = {
+  algoritmos: "algoritmos/",
+  geometria: "Geometria/",
+  descripciones: "descripcion/"
+};
+
 let TablaCubos = [];
 let ConjuntoAlgoritmos = [];
-
-// Array principal: cada elemento contiene un cubo y sus algoritmos.
 let CubosCargados = [];
 
 let cuboActivo = null;
-let ordenAscendente = true; // true = Descendente-⬇
+let ordenAscendente = true;
 let precision = 2;
 
-// Se utiliza para evitar que una descripción vieja
-// aparezca si el usuario cambia de cubo rápidamente.
 let solicitudDescripcion = 0;
 
 
@@ -26,7 +29,6 @@ let solicitudDescripcion = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // Conectar los botones desplegables.
   document.querySelectorAll(".toggle").forEach(btn => {
     btn.addEventListener("click", () => {
 
@@ -40,7 +42,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Conectar los controles de la tabla.
   document.getElementById("buscador")
     .addEventListener("input", actualizarTabla);
 
@@ -58,13 +59,50 @@ document.addEventListener("DOMContentLoaded", () => {
       actualizarTabla();
     });
 
-  // Iniciar la carga de los datos.
   cargarDatosIniciales();
 });
 
 
 // ======================================================
-// CARGA INICIAL DE LOS CUBOS Y SUS ALGORITMOS
+// OBTENER NOMBRE DEL ARCHIVO
+// ======================================================
+
+function obtenerArchivo(cubo) {
+
+  // Nueva estructura.
+  if (cubo.archivo) {
+    return cubo.archivo;
+  }
+
+  // Compatibilidad temporal con el DataCubos anterior.
+  if (cubo.direccion) {
+    return cubo.direccion.split("/").pop();
+  }
+
+  throw new Error(
+    `El cubo ${cubo.cubo} no tiene definido el archivo.`
+  );
+}
+
+
+// ======================================================
+// CONSTRUIR RUTAS
+// ======================================================
+
+function obtenerRutas(cubo) {
+
+  const archivo = obtenerArchivo(cubo);
+
+  return {
+    algoritmos: CARPETAS.algoritmos + archivo,
+    geometria: CARPETAS.geometria + archivo,
+    descripcion: CARPETAS.descripciones + archivo
+  };
+}
+
+
+// ======================================================
+// CARGA INICIAL
 // ======================================================
 
 async function cargarDatosIniciales() {
@@ -73,7 +111,6 @@ async function cargarDatosIniciales() {
 
   try {
 
-    // Primero se descarga el archivo principal.
     const respuesta = await fetch("DataCubos.json");
 
     if (!respuesta.ok) {
@@ -89,37 +126,59 @@ async function cargarDatosIniciales() {
 
     estado.textContent = `Cubos cargados: 0/${totalCubos}`;
 
-    // Cada cubo se carga de forma independiente.
-    // Promise.allSettled permite que un fallo no interrumpa
-    // la carga de los demás cubos.
-
     const promesas = datos.map(async cubo => {
 
       try {
 
-        const respuestaAlgoritmos = await fetch(cubo.direccion);
+        const rutas = obtenerRutas(cubo);
+
+        const [respuestaAlgoritmos, respuestaGeometria] =
+          await Promise.all([
+            fetch(rutas.algoritmos),
+            fetch(rutas.geometria)
+          ]);
 
         if (!respuestaAlgoritmos.ok) {
           throw new Error(
-            `No se pudo cargar el archivo de algoritmos de ${cubo.cubo}`
+            `No se pudieron cargar los algoritmos de ${cubo.cubo}`
           );
         }
 
-        const algoritmos = await respuestaAlgoritmos.json();
+        if (!respuestaGeometria.ok) {
+          throw new Error(
+            `No se pudo cargar la geometría de ${cubo.cubo}`
+          );
+        }
 
-        // El cubo solamente se considera cargado si
-        // también se pudieron cargar sus algoritmos.
+        const [algoritmos, geometria] = await Promise.all([
+          respuestaAlgoritmos.json(),
+          respuestaGeometria.json()
+        ]);
+
+        // Preparar el reconocimiento de movimientos.
+        const indiceMovimientos = crearIndiceMovimientos(geometria);
+
+        // Verificar que los movimientos de los algoritmos
+        // existan en la geometría.
+        verificarAlgoritmos(
+          cubo,
+          algoritmos,
+          indiceMovimientos
+        );
+
         cubosExitosos++;
 
         return {
-          cubo: cubo,
-          algoritmos: algoritmos
+          cubo,
+          algoritmos,
+          geometria,
+          indiceMovimientos
         };
 
       } catch (error) {
 
         console.error(
-          `Error al cargar el cubo ${cubo.cubo}:`,
+          `Error al cargar ${cubo.cubo}:`,
           error
         );
 
@@ -137,18 +196,13 @@ async function cargarDatosIniciales() {
 
     const resultados = await Promise.allSettled(promesas);
 
-    // Nos quedamos únicamente con los cubos que se cargaron bien.
     CubosCargados = resultados
       .filter(resultado => resultado.status === "fulfilled")
       .map(resultado => resultado.value)
       .filter(elemento => elemento !== null);
 
-    // Preparar y mostrar la tabla inicial.
     actualizarTabla();
 
-    // Habilitar los controles y ocultar el contador.
-    // Se hace dentro del mismo bloque de ejecución para que
-    // el contador desaparezca al habilitar los controles.
     document.getElementById("buscador").disabled = false;
     document.getElementById("Tipo").disabled = false;
     document.getElementById("btnOrden").disabled = false;
@@ -166,7 +220,7 @@ async function cargarDatosIniciales() {
     console.error("Error durante la carga inicial:", error);
 
     estado.textContent =
-      "No se pudieron cargar los datos de los cubos. Recargá la página.";
+      "No se pudieron cargar los datos. Recargá la página.";
 
     estado.classList.add("error-carga");
   }
@@ -174,7 +228,165 @@ async function cargarDatosIniciales() {
 
 
 // ======================================================
-// ACTUALIZAR, FILTRAR Y ORDENAR LA TABLA
+// ÍNDICE DE MOVIMIENTOS GEOMÉTRICOS
+// ======================================================
+
+
+function crearIndiceMovimientos(geometria) {
+
+  // Un archivo [] significa que todavía no se definió
+  // la geometría de este rompecabezas.
+  // Lo interpretamos como una geometría sin ejes.
+  let ejes;
+
+  if (Array.isArray(geometria)) {
+
+    if (geometria.length === 0) {
+      ejes = [];
+    } else {
+      throw new Error(
+        "La geometría tiene un formato incorrecto."
+      );
+    }
+
+  } else if (geometria && Array.isArray(geometria.ejes)) {
+
+    ejes = geometria.ejes;
+
+  } else {
+
+    throw new Error(
+      "La geometría no contiene un array de ejes."
+    );
+  }
+
+  const indice = new Map();
+
+  let totalMovimientos = 0;
+
+  ejes.forEach((eje, indiceEje) => {
+
+    if (!Array.isArray(eje.movimientos)) {
+      throw new Error(
+        `El eje ${eje.id ?? indiceEje + 1} no tiene movimientos.`
+      );
+    }
+
+    eje.movimientos.forEach((movimiento, indiceMovimiento) => {
+
+      const id = `${indiceEje}:${indiceMovimiento}`;
+
+      const entrada = {
+        id,
+        eje: indiceEje,
+        ejeId: eje.id ?? indiceEje + 1,
+        sentido: movimiento.sentido,
+        capa: movimiento.capa,
+        magnitud: movimiento.magnitud,
+        nombre: movimiento.nombre,
+        nombreAlternativo: movimiento.nombreAlternativo
+      };
+
+      if (!["D", "I", "S"].includes(entrada.sentido)) {
+        throw new Error(
+          `Sentido inválido en el movimiento ${movimiento.nombre}.`
+        );
+      }
+
+      if (typeof entrada.nombre !== "string") {
+        throw new Error("Hay un movimiento sin nombre.");
+      }
+
+      agregarNombreMovimiento(
+        indice,
+        entrada.nombre,
+        entrada
+      );
+
+      if (
+        entrada.nombreAlternativo &&
+        entrada.nombreAlternativo !== entrada.nombre
+      ) {
+        agregarNombreMovimiento(
+          indice,
+          entrada.nombreAlternativo,
+          entrada
+        );
+      }
+
+      totalMovimientos++;
+    });
+  });
+
+  return {
+    movimientos: indice,
+    totalMovimientos,
+    cantidadEjes: ejes.length,
+    cantidadesPorEje: ejes.map(
+      eje => eje.movimientos.length
+    )
+  };
+}
+
+
+
+function agregarNombreMovimiento(indice, nombre, entrada) {
+
+  if (indice.has(nombre)) {
+
+    const existente = indice.get(nombre);
+
+    if (existente.id !== entrada.id) {
+      throw new Error(
+        `La notación "${nombre}" identifica dos movimientos diferentes.`
+      );
+    }
+
+    return;
+  }
+
+  indice.set(nombre, entrada);
+}
+
+
+// ======================================================
+// VERIFICAR ALGORITMOS CONTRA LA GEOMETRÍA
+// ======================================================
+
+function verificarAlgoritmos(cubo, algoritmos, indice) {
+
+  const faltantes = new Set();
+
+  for (const algoritmo of algoritmos) {
+
+    if (!Array.isArray(algoritmo.pasos)) {
+      continue;
+    }
+
+    for (const paso of algoritmo.pasos) {
+
+      if (!indice.movimientos.has(paso)) {
+        faltantes.add(paso);
+      }
+    }
+  }
+
+  if (faltantes.size > 0) {
+
+    console.error(
+      `Movimientos no encontrados en la geometría de ${cubo.cubo}:`,
+      [...faltantes]
+    );
+
+    throw new Error(
+      `Hay movimientos de algoritmos que no están definidos en la geometría.`
+    );
+  }
+}
+
+
+// ======================================================
+// ACTUALIZAR, FILTRAR Y ORDENAR TABLA
 // ======================================================
 
 function actualizarTabla() {
@@ -184,8 +396,6 @@ function actualizarTabla() {
 
   const texto = buscador.value.trim().toLowerCase();
 
-  // Copiamos el array principal.
-  // De esta manera, nunca modificamos CubosCargados.
   let cubosVisibles = CubosCargados.filter(elemento => {
 
     return elemento.cubo.cubo
@@ -194,7 +404,6 @@ function actualizarTabla() {
 
   });
 
-  // Ordenar los cubos según el criterio seleccionado.
   cubosVisibles.sort((A, B) => {
 
     const valorA = asignar(A, tipoOrden);
@@ -215,30 +424,35 @@ function actualizarTabla() {
     return ordenAscendente ? resultado : -resultado;
   });
 
-  // Separar los cubos y sus algoritmos manteniendo
-  // siempre la correspondencia entre ambos arrays.
   const datos = cubosVisibles.map(elemento => elemento.cubo);
   const algoritmos = cubosVisibles.map(elemento => elemento.algoritmos);
 
-  ImprimirTabla(datos, algoritmos);
+  const geometria = cubosVisibles.map(elemento => elemento.geometria);
+
+  const indices = cubosVisibles.map(
+    elemento => elemento.indiceMovimientos
+  );
+
+  ImprimirTabla(datos, algoritmos, geometria, indices);
 }
 
 
 // ======================================================
-// OBTENER EL VALOR POR EL QUE SE VA A ORDENAR
+// OBTENER VALOR PARA ORDENAR
 // ======================================================
 
 function asignar(elemento, tipo) {
 
   const cubo = elemento.cubo;
   const algoritmos = elemento.algoritmos;
+  const indice = elemento.indiceMovimientos;
 
   if (tipo === "DifTot") {
-    return calcularDificultadTotal(cubo, algoritmos);
+    return calcularDificultadTotal(cubo, algoritmos, indice);
   }
 
   else if (tipo === "DifAlg") {
-    return dificultadAlgoritmicaTotal(algoritmos);
+    return dificultadAlgoritmicaTotal(algoritmos, indice);
   }
 
   else if (tipo === "DifBlock") {
@@ -274,40 +488,38 @@ function asignar(elemento, tipo) {
 
 
 // ======================================================
-// OBTENER LA CANTIDAD DE PARIDADES
+// OBTENER CANTIDAD DE PARIDADES
 // ======================================================
 
 function obtenerCantidadParidades(cubo) {
 
-  // Se conserva la estructura que ya utiliza tu JSON:
-  // difParid es un objeto y parid es la cantidad.
   return Number(cubo.difParid?.parid ?? 0);
 }
 
 
 // ======================================================
-// IMPRIMIR LA TABLA
+// IMPRIMIR TABLA
 // ======================================================
 
-function ImprimirTabla(data, algoritmos) {
-    document.getElementById("buscador").disabled = false;
-    document.getElementById("Tipo").disabled = false;
-    document.getElementById("btnOrden").disabled = false;
+function ImprimirTabla(data, algoritmos, geometria, indices) {
 
-  // Guardamos los datos que corresponden a las filas visibles.
-  // Los botones de "Ver cubo" van a utilizar estos arrays.
   TablaCubos = data;
   ConjuntoAlgoritmos = algoritmos;
 
+  // Se conservan también los datos geométricos
+  // por si se necesitan en los detalles.
+  window.GeometriaCubos = geometria;
+  window.IndicesMovimientos = indices;
+
   const tabla = document.getElementById("cuerpoTabla");
 
-  // Borrar las filas anteriores.
   tabla.innerHTML = "";
 
   for (let x = 0; x < data.length; x++) {
 
     const cubo = data[x];
     const algs = algoritmos[x];
+    const indice = indices[x];
 
     const fila = tabla.insertRow();
 
@@ -319,11 +531,14 @@ function ImprimirTabla(data, algoritmos) {
     fila.insertCell().textContent = cubo.pasosMin;
     fila.insertCell().textContent = algs.length;
 
-    const promedio = dificultadAlgoritmicaPromedio(algs);
+    const promedio = dificultadAlgoritmicaPromedio(algs, indice);
+
     fila.insertCell().textContent =
       setPrecision(promedio) + " gands";
 
-    const totalAlgoritmica = dificultadAlgoritmicaTotal(algs);
+    const totalAlgoritmica =
+      dificultadAlgoritmicaTotal(algs, indice);
+
     fila.insertCell().textContent =
       setPrecision(totalAlgoritmica) + " gands";
 
@@ -336,20 +551,17 @@ function ImprimirTabla(data, algoritmos) {
     fila.insertCell().textContent =
       setPrecision(obtenerCantidadParidades(cubo));
 
-    const total = calcularDificultadTotal(cubo, algs);
+    const total =
+      calcularDificultadTotal(cubo, algs, indice);
 
     fila.insertCell().textContent =
       setPrecision(total) + " gands";
 
-    // Botón para ver los detalles del cubo.
     const celdaBtn = fila.insertCell();
 
     const btn = document.createElement("button");
 
     btn.textContent = "Ver cubo";
-
-    // El índice corresponde a la fila actual,
-    // después de aplicar el filtro y el ordenamiento.
     btn.dataset.index = x;
 
     btn.addEventListener("click", verCubo);
@@ -357,17 +569,11 @@ function ImprimirTabla(data, algoritmos) {
     celdaBtn.appendChild(btn);
   }
 
-  // Controlar si hace falta mostrar la barra de desplazamiento.
   const contenedor = document.getElementById("contenedorTabla");
 
-  if (data.length <= FILAS_VISIBLES) {
-    contenedor.style.overflowY = "hidden";
-  } else {
-    contenedor.style.overflowY = "auto";
-  }
+  contenedor.style.overflowY =
+    data.length <= FILAS_VISIBLES ? "hidden" : "auto";
 
-  // Si el cubo que estaba abierto ya no está visible,
-  // cerrar su detalle para evitar mostrar datos incorrectos.
   if (cuboActivo !== null) {
     cerrarDetalle();
   }
@@ -383,18 +589,23 @@ function setPrecision(x) {
   const numero = Number(x);
 
   if (!Number.isFinite(numero)) {
-    return 0;
+    return "0";
   }
 
-  return Number(numero.toFixed(precision));
+  return numero.toLocaleString("es-AR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: precision,
+    useGrouping: true
+  }).replace(/\./g, " ").replace(/,/g, ",");
 }
 
 
+
 // ======================================================
-// DIFICULTAD DE UN ALGORITMO INDIVIDUAL
+// DIFICULTAD ALGORÍTMICA V3
 // ======================================================
 
-function calculoDifAlgoritmica(algoritmo) {
+function calculoDifAlgoritmica(algoritmo, indice) {
 
   const pasos = algoritmo.pasos;
 
@@ -402,46 +613,391 @@ function calculoDifAlgoritmica(algoritmo) {
     return 1;
   }
 
-  // Contar cuántas veces aparece cada movimiento.
-  const contador = [];
+  const movimientos = pasos.map(paso => {
 
-  for (let x = 0; x < pasos.length; x++) {
+    const movimiento = indice.movimientos.get(paso);
 
-    const id = encontrar(contador, pasos[x]);
+    if (!movimiento) {
+      throw new Error(`Movimiento no reconocido: ${paso}`);
+    }
 
-    if (id === contador.length) {
+    return movimiento;
+  });
 
-      const estructura = {
-        pasos: pasos[x],
-        contador: 1
-      };
+  const L = pasos.length;
 
-      contador.push(estructura);
+  // --------------------------------------------------
+  // 1. FRECUENCIAS DE MOVIMIENTOS
+  // --------------------------------------------------
 
-    } else {
+  const frecuencias = new Map();
 
-      contador[id].contador++;
+  movimientos.forEach(movimiento => {
+
+    frecuencias.set(
+      movimiento.id,
+      (frecuencias.get(movimiento.id) ?? 0) + 1
+    );
+
+  });
+
+  // --------------------------------------------------
+  // 2. ENTROPÍA PONDERADA H*(M)
+  // --------------------------------------------------
+
+  let H_ponderada = 0;
+
+  for (const [id, cantidad] of frecuencias) {
+
+    const h = cantidad / L;
+
+    const movimiento = movimientos.find(
+      elemento => elemento.id === id
+    );
+
+    // Los movimientos S reciben peso 2/3.
+    // Los movimientos D e I reciben peso 1.
+    const peso = movimiento.sentido === "S" ? 2 / 3 : 1;
+
+    H_ponderada -= peso * h * Math.log(h);
+  }
+
+  // --------------------------------------------------
+  // 3. DISTRIBUCIÓN ENTRE EJES
+  // --------------------------------------------------
+
+  const frecuenciasEjes = new Array(
+    indice.cantidadEjes
+  ).fill(0);
+
+  movimientos.forEach(movimiento => {
+    frecuenciasEjes[movimiento.eje]++;
+  });
+
+  let H_E = 0;
+
+  for (const cantidad of frecuenciasEjes) {
+
+    if (cantidad === 0) {
+      continue;
+    }
+
+    const p = cantidad / L;
+
+    H_E -= p * Math.log(p);
+  }
+
+  // --------------------------------------------------
+  // 4. COEFICIENTE ALFA
+  // --------------------------------------------------
+
+  const m = indice.totalMovimientos;
+  const k = indice.cantidadEjes;
+
+  let alfa = 0;
+
+  if (k > 1 && m > 0) {
+
+    let H_estructura = 0;
+
+    for (const cantidad of indice.cantidadesPorEje) {
+
+      if (cantidad === 0) {
+        continue;
+      }
+
+      const q = cantidad / m;
+
+      H_estructura -= q * Math.log(q);
+    }
+
+    alfa = H_estructura / Math.log(k);
+  }
+
+  // --------------------------------------------------
+  // 5. COMPRESIÓN GRAMATICAL G(X)
+  // --------------------------------------------------
+
+  // Cada transformación geométrica se representa
+  // mediante un símbolo terminal único.
+  const secuencia = movimientos.map(
+    movimiento => movimiento.id
+  );
+
+  const GX = calcularG(secuencia);
+
+  // --------------------------------------------------
+  // 6. FÓRMULA FINAL
+  // --------------------------------------------------
+
+  const factorCompresion = Math.min(1, GX / L);
+
+  const dificultad =
+    L *
+    Math.exp(H_ponderada + alfa * H_E) *
+    factorCompresion;
+
+  return Math.max(1, dificultad);
+}
+
+
+// ======================================================
+// COMPRESIÓN GRAMATICAL
+// ======================================================
+
+function calcularG(secuencia) {
+
+  if (!Array.isArray(secuencia) || secuencia.length === 0) {
+    return 1;
+  }
+
+  const gramatica = {
+    S: [...secuencia]
+  };
+
+  let contadorReglas = 0;
+
+  // Límite preventivo para evitar ciclos ante
+  // secuencias patológicas o errores de implementación.
+  const limite = Math.max(1000, secuencia.length * secuencia.length * 4);
+
+  let iteraciones = 0;
+
+  while (iteraciones < limite) {
+
+    iteraciones++;
+
+    const duplicado = buscarDigramasDuplicados(gramatica);
+
+    if (!duplicado) {
+      break;
+    }
+
+    const { primero, segundo, digrama } = duplicado;
+
+    let nombreRegla = buscarReglaExistente(
+      gramatica,
+      digrama
+    );
+
+    if (!nombreRegla) {
+
+      nombreRegla = `R${++contadorReglas}`;
+
+      gramatica[nombreRegla] = [...digrama];
+    }
+
+    reemplazarDigramas(
+      gramatica,
+      primero,
+      segundo,
+      nombreRegla
+    );
+
+    aplicarUtilidadReglas(gramatica);
+  }
+
+  aplicarUtilidadReglas(gramatica);
+
+  // G(X): suma de las longitudes de los RHS
+  // de todas las reglas, incluida la inicial.
+  let G = 0;
+
+  for (const regla of Object.values(gramatica)) {
+    G += regla.length;
+  }
+
+  return G;
+}
+
+
+// ======================================================
+// BUSCAR DÍGRAMAS REPETIDOS
+// ======================================================
+
+function buscarDigramasDuplicados(gramatica) {
+
+  const encontrados = new Map();
+
+  for (const nombreRegla of Object.keys(gramatica)) {
+
+    const regla = gramatica[nombreRegla];
+
+    for (let i = 0; i < regla.length - 1; i++) {
+
+      const digrama = [
+        regla[i],
+        regla[i + 1]
+      ];
+
+      const clave = JSON.stringify(digrama);
+
+      if (encontrados.has(clave)) {
+
+        const anterior = encontrados.get(clave);
+
+        // No se permiten coincidencias solapadas
+        // dentro de una misma regla.
+        if (
+          anterior.nombreRegla === nombreRegla &&
+          anterior.indice + 1 === i
+        ) {
+          continue;
+        }
+
+        return {
+          primero: anterior,
+          segundo: {
+            nombreRegla,
+            indice: i
+          },
+          digrama
+        };
+      }
+
+      encontrados.set(clave, {
+        nombreRegla,
+        indice: i
+      });
     }
   }
 
-  // Buscar la frecuencia mayor y la menor.
-  let max = contador[0].contador;
-  let min = max;
+  return null;
+}
 
-  for (let x = 1; x < contador.length; x++) {
 
-    if (contador[x].contador > max) {
-      max = contador[x].contador;
+// ======================================================
+// BUSCAR SI YA EXISTE UNA REGLA CON ESE DÍGRAMA
+// ======================================================
+
+function buscarReglaExistente(gramatica, digrama) {
+
+  for (const nombreRegla of Object.keys(gramatica)) {
+
+    if (nombreRegla === "S") {
+      continue;
     }
 
-    if (contador[x].contador < min) {
-      min = contador[x].contador;
+    const regla = gramatica[nombreRegla];
+
+    if (
+      regla.length === digrama.length &&
+      regla.every((simbolo, i) => simbolo === digrama[i])
+    ) {
+      return nombreRegla;
     }
   }
 
-  // Fórmula individual:
-  // D_alg = L * (Conteo mayor / Conteo menor)
-  return contador.length * max / min;
+  return null;
+}
+
+
+// ======================================================
+// REEMPLAZAR DÍGRAMAS
+// ======================================================
+
+function reemplazarDigramas(
+  gramatica,
+  primero,
+  segundo,
+  nombreRegla
+) {
+
+  const ubicaciones = [primero, segundo];
+
+  // Orden descendente para que los índices
+  // no cambien al reemplazar dentro de una regla.
+  ubicaciones.sort((a, b) => {
+
+    if (a.nombreRegla !== b.nombreRegla) {
+      return a.nombreRegla.localeCompare(b.nombreRegla);
+    }
+
+    return b.indice - a.indice;
+  });
+
+  for (const ubicacion of ubicaciones) {
+
+    const regla = gramatica[ubicacion.nombreRegla];
+
+    regla.splice(
+      ubicacion.indice,
+      2,
+      nombreRegla
+    );
+  }
+}
+
+
+// ======================================================
+// UTILIDAD DE REGLAS
+// ======================================================
+
+function aplicarUtilidadReglas(gramatica) {
+
+  let cambio = true;
+
+  while (cambio) {
+
+    cambio = false;
+
+    for (const nombreRegla of Object.keys(gramatica)) {
+
+      if (nombreRegla === "S") {
+        continue;
+      }
+
+      let apariciones = 0;
+      let ubicacion = null;
+
+      for (const nombrePadre of Object.keys(gramatica)) {
+
+        const reglaPadre = gramatica[nombrePadre];
+
+        for (let i = 0; i < reglaPadre.length; i++) {
+
+          if (reglaPadre[i] === nombreRegla) {
+
+            apariciones++;
+
+            ubicacion = {
+              nombrePadre,
+              indice: i
+            };
+          }
+        }
+      }
+
+      // Si una regla se usa una sola vez,
+      // se sustituye por su contenido.
+      if (apariciones === 1) {
+
+        const reglaPadre = gramatica[ubicacion.nombrePadre];
+
+        reglaPadre.splice(
+          ubicacion.indice,
+          1,
+          ...gramatica[nombreRegla]
+        );
+
+        delete gramatica[nombreRegla];
+
+        cambio = true;
+
+        break;
+      }
+
+      // Si no se utiliza, se elimina.
+      if (apariciones === 0) {
+
+        delete gramatica[nombreRegla];
+
+        cambio = true;
+
+        break;
+      }
+    }
+  }
 }
 
 
@@ -449,7 +1005,7 @@ function calculoDifAlgoritmica(algoritmo) {
 // DIFICULTAD ALGORÍTMICA PROMEDIO
 // ======================================================
 
-function dificultadAlgoritmicaPromedio(algoritmos) {
+function dificultadAlgoritmicaPromedio(algoritmos, indice) {
 
   if (!Array.isArray(algoritmos) || algoritmos.length === 0) {
     return 1;
@@ -457,17 +1013,12 @@ function dificultadAlgoritmicaPromedio(algoritmos) {
 
   let suma = 0;
 
-  // Todos los algoritmos cuentan por igual:
-  // originales, inversos, espejos e inversos de espejos.
-  for (let x = 0; x < algoritmos.length; x++) {
+  for (const algoritmo of algoritmos) {
 
-    suma += calculoDifAlgoritmica(algoritmos[x]);
+    suma += calculoDifAlgoritmica(algoritmo, indice);
   }
 
-  const promedio = suma / algoritmos.length;
-
-  // V2: piso de 1.
-  return Math.max(1, promedio);
+  return Math.max(1, suma / algoritmos.length);
 }
 
 
@@ -475,76 +1026,61 @@ function dificultadAlgoritmicaPromedio(algoritmos) {
 // DIFICULTAD ALGORÍTMICA TOTAL
 // ======================================================
 
-function dificultadAlgoritmicaTotal(algoritmos) {
+function dificultadAlgoritmicaTotal(algoritmos, indice) {
 
   let sumaOriginales = 0;
   let sumaEspejos = 0;
 
-  for (let x = 0; x < algoritmos.length; x++) {
+  for (const algoritmo of algoritmos) {
 
-    const dificultad = calculoDifAlgoritmica(algoritmos[x]);
+    const dificultad =
+      calculoDifAlgoritmica(algoritmo, indice);
 
-    if (algoritmos[x].tipo === "original") {
+    if (algoritmo.tipo === "original") {
 
       sumaOriginales += dificultad;
 
-    } else {
+    } else if (algoritmo.tipo === "espejo") {
 
-      // Se conserva el criterio de tu código:
-      // todo algoritmo cuyo tipo no sea "original"
-      // se considera espejo.
       sumaEspejos += dificultad;
     }
   }
 
   const total = sumaOriginales + sumaEspejos / 2;
 
-  // V2: piso de 1.
   return Math.max(1, total);
 }
 
 
 // ======================================================
-// DIFICULTAD TOTAL DEL CUBO - MÉTODO GAND V2
+// DIFICULTAD TOTAL DEL CUBO
 // ======================================================
 
-function calcularDificultadTotal(cubo, algoritmos) {
+function calcularDificultadTotal(cubo, algoritmos, indice) {
 
-  const DA = dificultadAlgoritmicaTotal(algoritmos);
-  const DAP = dificultadAlgoritmicaPromedio(algoritmos);
+  const DA = dificultadAlgoritmicaTotal(
+    algoritmos,
+    indice
+  );
+
+  const DAP = dificultadAlgoritmicaPromedio(
+    algoritmos,
+    indice
+  );
 
   const AB = e ** Number(cubo.difBlock);
   const AD = e ** Number(cubo.difDeform);
 
   const NP = obtenerCantidadParidades(cubo);
 
-  // Fórmula V2:
-  // D_T = D_A* * A_B * A_D + N_P * D_Aprom*
+  // Se conserva la estructura de agregación anterior.
+  // La dificultad algorítmica individual ya se calcula con V3.
   return DA * AB * AD + NP * DAP;
 }
 
 
 // ======================================================
-// BUSCAR UN MOVIMIENTO EN EL CONTADOR
-// ======================================================
-
-function encontrar(contador, elemento) {
-
-  let x;
-
-  for (x = 0; x < contador.length; x++) {
-
-    if (contador[x].pasos === elemento) {
-      return x;
-    }
-  }
-
-  return x;
-}
-
-
-// ======================================================
-// VER LOS DETALLES DE UN CUBO
+// VER DETALLES DE UN CUBO
 // ======================================================
 
 function verCubo(event) {
@@ -588,7 +1124,7 @@ function mostrarSoloFila(index) {
 
 
 // ======================================================
-// RESTAURAR TODAS LAS FILAS
+// RESTAURAR TABLA
 // ======================================================
 
 function restaurarTabla() {
@@ -596,14 +1132,13 @@ function restaurarTabla() {
   const filas = document.getElementById("cuerpoTabla").rows;
 
   for (let i = 0; i < filas.length; i++) {
-
     filas[i].style.display = "";
   }
 }
 
 
 // ======================================================
-// MOSTRAR EL DETALLE DEL CUBO
+// MOSTRAR DETALLE DEL CUBO
 // ======================================================
 
 function mostrarDetalle(i) {
@@ -614,21 +1149,20 @@ function mostrarDetalle(i) {
 
   const cubo = TablaCubos[i];
   const algs = ConjuntoAlgoritmos[i];
+  const indice = window.IndicesMovimientos[i];
 
-  const dificultadTotal = calcularDificultadTotal(cubo, algs);
+  const dificultadTotal =
+    calcularDificultadTotal(cubo, algs, indice);
 
-  // Encabezado.
   document.getElementById("detalleHeader").innerHTML = `
     <h2>${cubo.cubo}</h2>
     <p>Piezas: ${cubo.cantPiezas}</p>
     <p>Dificultad total: ${setPrecision(dificultadTotal)} gands</p>
   `;
 
-  // Mensaje inicial mientras se carga la descripción.
   document.getElementById("detalleContenido").textContent =
     "Cargando descripción...";
 
-  // Botón para cerrar.
   document.getElementById("detalleFooter").innerHTML = "";
 
   const botonCerrar = document.createElement("button");
@@ -638,18 +1172,16 @@ function mostrarDetalle(i) {
 
   document.getElementById("detalleFooter").appendChild(botonCerrar);
 
-  // Cargar el JSON de descripción.
   cargarDescripcion(i);
 }
 
 
 // ======================================================
-// CERRAR EL DETALLE
+// CERRAR DETALLE
 // ======================================================
 
 function cerrarDetalle() {
 
-  // Invalidar cualquier carga de descripción pendiente.
   solicitudDescripcion++;
 
   document.getElementById("detalleCubo").hidden = true;
@@ -665,7 +1197,7 @@ function cerrarDetalle() {
 
 
 // ======================================================
-// CARGAR LA DESCRIPCIÓN DEL CUBO
+// CARGAR DESCRIPCIÓN
 // ======================================================
 
 async function cargarDescripcion(cuboId) {
@@ -674,12 +1206,13 @@ async function cargarDescripcion(cuboId) {
 
   const cont = document.getElementById("detalleContenido");
 
-  // Identificador de esta solicitud.
   const solicitudActual = ++solicitudDescripcion;
 
   try {
 
-    const respuesta = await fetch(cubo.descripcion);
+    const rutas = obtenerRutas(cubo);
+
+    const respuesta = await fetch(rutas.descripcion);
 
     if (!respuesta.ok) {
       throw new Error("No se pudo cargar la descripción.");
@@ -687,8 +1220,6 @@ async function cargarDescripcion(cuboId) {
 
     const elementos = await respuesta.json();
 
-    // Si el usuario cambió de cubo mientras se descargaba,
-    // no mostramos esta descripción.
     if (solicitudActual !== solicitudDescripcion) {
       return;
     }
@@ -701,10 +1232,6 @@ async function cargarDescripcion(cuboId) {
     let filaImagenes = null;
 
     for (const elemento of elementos) {
-
-      // ----------------------------------------------
-      // IMAGEN
-      // ----------------------------------------------
 
       if (elemento.tipo === "imagen") {
 
@@ -728,19 +1255,19 @@ async function cargarDescripcion(cuboId) {
         filaImagenes.appendChild(img);
       }
 
-      // ----------------------------------------------
-      // TEXTO
-      // ----------------------------------------------
-
       else if (elemento.tipo === "texto") {
 
         if (ultimoFueInline && ultimoParrafo) {
 
-          ultimoParrafo.append(document.createTextNode(elemento.contenido));
+          ultimoParrafo.append(
+            document.createTextNode(elemento.contenido)
+          );
 
         } else if (ultimoFueInline && ultimoLi) {
 
-          ultimoLi.append(document.createTextNode(elemento.contenido));
+          ultimoLi.append(
+            document.createTextNode(elemento.contenido)
+          );
 
         } else {
 
@@ -757,10 +1284,6 @@ async function cargarDescripcion(cuboId) {
         ultimoFueInline = false;
       }
 
-      // ----------------------------------------------
-      // TÍTULO
-      // ----------------------------------------------
-
       else if (elemento.tipo === "titulo") {
 
         const h = document.createElement("h3");
@@ -773,10 +1296,6 @@ async function cargarDescripcion(cuboId) {
 
         cont.appendChild(h);
       }
-
-      // ----------------------------------------------
-      // FÓRMULA CENTRADA
-      // ----------------------------------------------
 
       else if (elemento.tipo === "formula") {
 
@@ -792,10 +1311,6 @@ async function cargarDescripcion(cuboId) {
         cont.appendChild(div);
       }
 
-      // ----------------------------------------------
-      // FÓRMULA INLINE
-      // ----------------------------------------------
-
       else if (elemento.tipo === "formulaInline") {
 
         const span = document.createElement("span");
@@ -804,24 +1319,15 @@ async function cargarDescripcion(cuboId) {
         span.textContent = `\\(${elemento.contenido}\\)`;
 
         if (ultimoParrafo) {
-
           ultimoParrafo.appendChild(span);
-
         } else if (ultimoLi) {
-
           ultimoLi.appendChild(span);
-
         } else {
-
           cont.appendChild(span);
         }
 
         ultimoFueInline = true;
       }
-
-      // ----------------------------------------------
-      // LISTA
-      // ----------------------------------------------
 
       else if (elemento.tipo === "lista") {
 
@@ -844,16 +1350,12 @@ async function cargarDescripcion(cuboId) {
         cont.appendChild(ul);
       }
 
-      // Una nueva fila de imágenes se crea cuando
-      // se encuentra una imagen después de otro elemento.
       if (elemento.tipo !== "imagen") {
         filaImagenes = null;
       }
     }
 
-    // Procesar todas las fórmulas juntas, una sola vez.
     if (window.MathJax && MathJax.typesetPromise) {
-
       await MathJax.typesetPromise([cont]);
     }
 
