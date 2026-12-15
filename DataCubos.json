@@ -345,7 +345,7 @@
     "tipoGiros": 2,
     "pasosMin": 4,
     "difBlock": 2,
-    "difDeform": 1,
+    "difDeform": 2,
     "difParid": {"parid": 1}
   },
   {
