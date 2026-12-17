@@ -1,0 +1,21 @@
+[
+  {"tipo":"original","pasos":["R","2U","R'","U","R","U'","R'"]},
+  {"tipo":"espejo","pasos":["L'","2U","L","U'","L'","U","L"]},
+  {"tipo":"original","pasos":["R","U","R'"]},
+  {"tipo":"espejo","pasos":["L'","U'","L"]},
+  {"tipo":"original","pasos":["R","2U","R'","2U","R","U'","R'"]},
+  {"tipo":"espejo","pasos":["L'","2U","L","2U'","L'","U","L"]},
+  {"tipo":"original","pasos":["F","R","U","R'","U'","F'"]},
+  {"tipo":"original","pasos":["R","U","R'","U","R","2U","R'"]},
+  {"tipo":"original","pasos":["R","2U","R'","U'","R","U'","R'"]},
+  {"tipo":"original","pasos":["L'","U'","L","U'","B","U'","L'","U'","L","U","B'"]},
+  {"tipo":"original","pasos":["R","2U","R'","U'","R","U'","R'"]},
+  {"tipo":"original","pasos":["L","F","R'","F'","L'","F","R","F'"]},
+  {"tipo":"original","pasos":["R","2U","R'","B'","U","R","U","R'","U'","B"]},
+  {"tipo":"original","pasos":["L'","B","L'","2F","L","B'","L'","2F","2L"]},
+  {"tipo":"original","pasos":["R'","U","R'","U'","R'","U'","R'","U","R","U","2R"]},
+  {"tipo":"original","pasos":["2R","U'","R'","U'","R","U","R","U","R","U'","R"]},
+  {"tipo":"original","pasos":["R","2U","R'","U'","R","U'","R'"]},
+  {"tipo":"original","pasos":["2M","U'","2M","U'","M'","2U","2M","2U","M'"]},
+  {"tipo":"original","pasos":["2M","U","2M","2U","2M","U","2M"]}
+]
