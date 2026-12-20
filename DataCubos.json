@@ -37,6 +37,78 @@
     "difParid": {"parid": 0}
   },
   {
+    "cubo": "3x3(Roux_red)",
+    "archivo": "3x3(Roux_red).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
+    "cubo": "3x3(Roux_com)",
+    "archivo": "3x3(Roux_com).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
+    "cubo": "3x3(ZZ_red)",
+    "archivo": "3x3(ZZ_red).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
+    "cubo": "3x3(ZZ_com)",
+    "archivo": "3x3(ZZ_com).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
+    "cubo": "3x3(Petrus_red)",
+    "archivo": "3x3(Petrus_red).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
+    "cubo": "3x3(Petrus_com)",
+    "archivo": "3x3(Petrus_com).json",
+    "cantPiezas": 26,
+    "tipoPiezas": 3,
+    "cantGiros": 6,
+    "tipoGiros": 1,
+    "pasosMin": 4,
+    "difBlock": 0,
+    "difDeform": 0,
+    "difParid": {"parid": 0}
+  },
+  {
     "cubo": "Mirror",
     "archivo": "Mirror.json",
     "cantPiezas": 26,
